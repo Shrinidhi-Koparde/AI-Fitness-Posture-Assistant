@@ -218,3 +218,44 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# ==========================================
+# Project-Specific Ignores
+# ==========================================
+
+# Virtual Environments
+venv/
+.venv/
+
+# Python Bytecode
+__pycache__/
+*.pyc
+
+# Environment Variables
+.env
+
+# IDE / Editor Configurations
+.idea/
+.vscode/
+
+# Project Generated Outputs
+outputs/generated/
+
+# Large Temporary Video Files
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.flv
+*.wmv
+
+# OS-Specific Temporary Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
