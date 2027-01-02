@@ -1,6 +1,8 @@
 import cv2
 import mediapipe as mp
 
+from mediapipe.framework.formats import landmark_pb2
+
 
 class MediaPipeDetector:
 
@@ -8,6 +10,10 @@ class MediaPipeDetector:
 
         self.mp_pose = mp.solutions.pose
         self.mp_drawing = mp.solutions.drawing_utils
+
+        # Temporal smoothing configuration
+        self.smoothing_factor = 0.35
+        self.smoothed_landmarks = None
 
         self.pose = self.mp_pose.Pose(
             static_image_mode=False,
@@ -22,24 +28,70 @@ class MediaPipeDetector:
 
     def detect(self, frame):
 
-        # Convert BGR to RGB
         rgb_frame = cv2.cvtColor(
             frame,
             cv2.COLOR_BGR2RGB
         )
 
-        # Process frame
         results = self.pose.process(rgb_frame)
 
         return results
 
+    def smooth_pose_landmarks(self, results):
+
+        if not results.pose_landmarks:
+
+            self.smoothed_landmarks = None
+            return None
+
+        current = results.pose_landmarks
+
+        # First detection: initialize smoothing state
+        if self.smoothed_landmarks is None:
+
+            self.smoothed_landmarks = (
+                landmark_pb2.NormalizedLandmarkList()
+            )
+
+            self.smoothed_landmarks.CopyFrom(current)
+
+            return self.smoothed_landmarks
+
+        alpha = self.smoothing_factor
+
+        # Smooth each landmark across consecutive frames
+        for index, landmark in enumerate(current.landmark):
+
+            previous = self.smoothed_landmarks.landmark[index]
+
+            previous.x = (
+                alpha * landmark.x +
+                (1 - alpha) * previous.x
+            )
+
+            previous.y = (
+                alpha * landmark.y +
+                (1 - alpha) * previous.y
+            )
+
+            previous.z = (
+                alpha * landmark.z +
+                (1 - alpha) * previous.z
+            )
+
+            previous.visibility = landmark.visibility
+
+        return self.smoothed_landmarks
+
     def draw_landmarks(self, frame, results):
 
-        if results.pose_landmarks:
+        smoothed = self.smooth_pose_landmarks(results)
+
+        if smoothed is not None:
 
             self.mp_drawing.draw_landmarks(
                 frame,
-                results.pose_landmarks,
+                smoothed,
                 self.mp_pose.POSE_CONNECTIONS
             )
 
@@ -47,12 +99,14 @@ class MediaPipeDetector:
 
     def get_landmarks(self, results):
 
-        if not results.pose_landmarks:
+        # Use the same smoothed points for exercise calculations
+        if self.smoothed_landmarks is None:
+
             return None
 
         landmarks = []
 
-        for landmark in results.pose_landmarks.landmark:
+        for landmark in self.smoothed_landmarks.landmark:
 
             landmarks.append({
                 "x": landmark.x,
@@ -66,5 +120,7 @@ class MediaPipeDetector:
     def close(self):
 
         self.pose.close()
+
+        self.smoothed_landmarks = None
 
         print("[INFO] MediaPipe resources released.")
