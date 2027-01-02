@@ -1,4 +1,3 @@
-import math
 import numpy as np
 
 
@@ -11,41 +10,25 @@ class AngleCalculator:
         # MediaPipe Pose landmark indices
         self.joints = {
 
-            # -----------------------------
             # ELBOW ANGLES - PUSHUPS
-            # -----------------------------
-
             "LEFT_ELBOW": (11, 13, 15),
             "RIGHT_ELBOW": (12, 14, 16),
 
-            # -----------------------------
             # SHOULDER ANGLES
-            # -----------------------------
-
             "LEFT_SHOULDER": (13, 11, 23),
             "RIGHT_SHOULDER": (14, 12, 24),
 
-            # -----------------------------
             # HIP ANGLES - SITUPS
-            # -----------------------------
-
             "LEFT_HIP": (11, 23, 25),
             "RIGHT_HIP": (12, 24, 26),
 
-            # -----------------------------
             # KNEE ANGLES - SQUATS / LUNGES
-            # -----------------------------
-
             "LEFT_KNEE": (23, 25, 27),
             "RIGHT_KNEE": (24, 26, 28),
 
-            # -----------------------------
             # BODY ALIGNMENT - PLANKS
-            # -----------------------------
-
             "LEFT_BODY_ALIGNMENT": (11, 23, 27),
             "RIGHT_BODY_ALIGNMENT": (12, 24, 28)
-
         }
 
     # ==================================================
@@ -54,42 +37,24 @@ class AngleCalculator:
 
     def calculate_angle(self, a, b, c):
 
-        """
-        Calculate angle ABC using three 2D points.
-
-        a = First point
-        b = Middle point (vertex)
-        c = Third point
-
-        Returns angle in degrees.
-        """
-
         if a is None or b is None or c is None:
             return None
 
         try:
 
             a = np.array(a[:2], dtype=float)
-
             b = np.array(b[:2], dtype=float)
-
             c = np.array(c[:2], dtype=float)
 
-            # Vectors from vertex B
             ba = a - b
-
             bc = c - b
 
-            # Vector magnitudes
             magnitude_ba = np.linalg.norm(ba)
-
             magnitude_bc = np.linalg.norm(bc)
 
-            # Avoid division by zero
             if magnitude_ba < 1e-8 or magnitude_bc < 1e-8:
                 return None
 
-            # Cosine of angle
             cosine_angle = np.dot(
                 ba,
                 bc
@@ -97,7 +62,6 @@ class AngleCalculator:
                 magnitude_ba * magnitude_bc
             )
 
-            # Prevent floating-point errors
             cosine_angle = np.clip(
                 cosine_angle,
                 -1.0,
@@ -122,10 +86,6 @@ class AngleCalculator:
 
     def get_point(self, landmarks, index):
 
-        """
-        Extract a landmark if its visibility is sufficient.
-        """
-
         if landmarks is None:
             return None
 
@@ -143,7 +103,6 @@ class AngleCalculator:
             return None
 
         x = landmark.get("x")
-
         y = landmark.get("y")
 
         if x is None or y is None:
@@ -163,47 +122,20 @@ class AngleCalculator:
         point_c
     ):
 
-        """
-        Calculate a specific joint angle using
-        MediaPipe landmark indices.
-        """
-
-        a = self.get_point(
-            landmarks,
-            point_a
-        )
-
-        b = self.get_point(
-            landmarks,
-            point_b
-        )
-
-        c = self.get_point(
-            landmarks,
-            point_c
-        )
+        a = self.get_point(landmarks, point_a)
+        b = self.get_point(landmarks, point_b)
+        c = self.get_point(landmarks, point_c)
 
         if a is None or b is None or c is None:
             return None
 
-        return self.calculate_angle(
-            a,
-            b,
-            c
-        )
+        return self.calculate_angle(a, b, c)
 
     # ==================================================
     # 4. CALCULATE ALL EXERCISE ANGLES
     # ==================================================
 
     def calculate_all_angles(self, landmarks):
-
-        """
-        Calculate all supported exercise angles.
-
-        Returns:
-            Dictionary containing joint angles.
-        """
 
         angles = {}
 
@@ -233,15 +165,10 @@ class AngleCalculator:
         angles = self.calculate_all_angles(landmarks)
 
         return {
-
             "LEFT_KNEE": angles["LEFT_KNEE"],
-
             "RIGHT_KNEE": angles["RIGHT_KNEE"],
-
             "LEFT_HIP": angles["LEFT_HIP"],
-
             "RIGHT_HIP": angles["RIGHT_HIP"]
-
         }
 
     def calculate_pushup_angles(self, landmarks):
@@ -249,15 +176,10 @@ class AngleCalculator:
         angles = self.calculate_all_angles(landmarks)
 
         return {
-
             "LEFT_ELBOW": angles["LEFT_ELBOW"],
-
             "RIGHT_ELBOW": angles["RIGHT_ELBOW"],
-
             "LEFT_SHOULDER": angles["LEFT_SHOULDER"],
-
             "RIGHT_SHOULDER": angles["RIGHT_SHOULDER"]
-
         }
 
     def calculate_lunge_angles(self, landmarks):
@@ -265,15 +187,10 @@ class AngleCalculator:
         angles = self.calculate_all_angles(landmarks)
 
         return {
-
             "LEFT_KNEE": angles["LEFT_KNEE"],
-
             "RIGHT_KNEE": angles["RIGHT_KNEE"],
-
             "LEFT_HIP": angles["LEFT_HIP"],
-
             "RIGHT_HIP": angles["RIGHT_HIP"]
-
         }
 
     def calculate_plank_angles(self, landmarks):
@@ -281,13 +198,8 @@ class AngleCalculator:
         angles = self.calculate_all_angles(landmarks)
 
         return {
-
-            "LEFT_BODY_ALIGNMENT":
-                angles["LEFT_BODY_ALIGNMENT"],
-
-            "RIGHT_BODY_ALIGNMENT":
-                angles["RIGHT_BODY_ALIGNMENT"]
-
+            "LEFT_BODY_ALIGNMENT": angles["LEFT_BODY_ALIGNMENT"],
+            "RIGHT_BODY_ALIGNMENT": angles["RIGHT_BODY_ALIGNMENT"]
         }
 
     def calculate_situp_angles(self, landmarks):
@@ -295,11 +207,8 @@ class AngleCalculator:
         angles = self.calculate_all_angles(landmarks)
 
         return {
-
             "LEFT_HIP": angles["LEFT_HIP"],
-
             "RIGHT_HIP": angles["RIGHT_HIP"]
-
         }
 
     # ==================================================
@@ -307,10 +216,6 @@ class AngleCalculator:
     # ==================================================
 
     def check_visibility(self, landmarks, indices):
-
-        """
-        Check whether required landmarks are visible.
-        """
 
         if landmarks is None:
             return False
@@ -326,11 +231,7 @@ class AngleCalculator:
     # 7. EXERCISE VISIBILITY VALIDATION
     # ==================================================
 
-    def validate_exercise_visibility(
-        self,
-        landmarks,
-        exercise
-    ):
+    def validate_exercise_visibility(self, landmarks, exercise):
 
         required_landmarks = {
 
@@ -342,8 +243,9 @@ class AngleCalculator:
 
             "plank": [11, 23, 27, 12, 24, 28],
 
-            "situp": [11, 23, 25, 12, 24, 26]
+            "situp": [11, 23, 25, 12, 24, 26],
 
+            "jumping_jacks": [11, 12, 15, 16, 27, 28]
         }
 
         exercise = exercise.lower()
@@ -362,10 +264,6 @@ class AngleCalculator:
 
     def get_exercise_angles(self, landmarks, exercise):
 
-        """
-        Return only the angles required for a selected exercise.
-        """
-
         exercise = exercise.lower()
 
         angle_functions = {
@@ -382,7 +280,12 @@ class AngleCalculator:
 
         }
 
+        if exercise == "jumping_jacks":
+
+            return None
+
         if exercise not in angle_functions:
+
             raise ValueError(
                 f"Unsupported exercise: {exercise}"
             )
